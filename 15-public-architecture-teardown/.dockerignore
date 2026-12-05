@@ -1,0 +1,45 @@
+# Git & VCS
+.git
+.gitignore
+.github
+
+# Environment & Secrets (NEVER bake into image layers)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# Python caches & virtualenvs
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Node / Next.js artifacts
+node_modules
+.next
+out
+npm-debug.log*
+
+# Local SQLite databases & runtime state
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Tests, Docs & IDE files
+tests/
+.vscode
+.idea
+.DS_Store
+Thumbs.db

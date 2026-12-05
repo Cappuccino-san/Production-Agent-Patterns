@@ -1,22 +1,92 @@
 # Production Agent Patterns (PAP-15): Enterprise Agentic AI Engineering Reference Architectures
 
+[![CI/CD Pipeline](https://github.com/Cappuccino-san/Production-Agent-Patterns/actions/workflows/ci.yml/badge.svg)](https://github.com/Cappuccino-san/Production-Agent-Patterns/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-orange?logo=langchain&logoColor=white)](https://github.com/langchain-ai/langgraph)
+[![Next.js 14](https://img.shields.io/badge/Next.js-14-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![SQLite WAL+FTS5](https://img.shields.io/badge/SQLite-WAL%20%2B%20FTS5-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
-[![Pytest](https://img.shields.io/badge/Pytest-Verified%20Suites-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Discussions](https://img.shields.io/badge/Discussions-Join%20Q%26A-blue?logo=github&logoColor=white)](https://github.com/Cappuccino-san/Production-Agent-Patterns/discussions)
 
-A comprehensive suite of 15 standalone, production-grade agentic AI engineering architectures, microservices, and design patterns. Each tool is built with **FastAPI**, **LangGraph**, **Pydantic v2**, **SQLite (WAL mode + FTS5)**, and containerized Docker configurations, backed by exhaustive Pytest test suites.
+A comprehensive suite of **15 standalone, production-grade agentic AI engineering architectures**, microservices, and operational guardrails. Each reference implementation combines **FastAPI**, **LangGraph**, **Pydantic v2**, **SQLite (WAL mode + FTS5)**, and hardened multi-stage **Docker** containers, backed by deterministic, 100% offline **Pytest** suites and automated GitHub Actions CI.
 
------
+---
 
-## Architecture Overview
+## Quickstart
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Cappuccino-san/Production-Agent-Patterns.git
+cd Production-Agent-Patterns
+```
+
+### 2. Run Any Python Subproject Locally (100% Offline)
+
+Every subproject (`01` through `15`) is self-contained with its own `requirements.txt`, `pyproject.toml`, `.env.example`, and deterministic `tests/` suite requiring zero live LLM API keys:
+
+```bash
+cd 01-prompt-to-code-react-agent
+
+# Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Bootstrap local environment variables from template
+cp .env.example .env
+
+# Install dependencies and run the full test suite
+pip install -r requirements.txt
+pytest -v
+
+# Start the FastAPI microservice
+uvicorn app.main:app --reload --port 8000
+```
+
+### 3. Run the Next.js Operations Cockpit (Subproject 15)
+
+```bash
+cd 15-public-architecture-teardown/frontend
+npm install
+npm run dev
+# Open http://localhost:3000
+```
+
+---
+
+## Docker Quickstart
+
+Every subproject ships with a multi-stage non-root `Dockerfile`, `HEALTHCHECK` directive, strict `.dockerignore`, and `docker-compose.yml` for deterministic local/CI/production parity:
+
+```bash
+# Example: launch Subproject 02 (Hybrid RAG SQLite FTS5 Agent)
+cd 02-rag-hybrid-sqlite-fts5-agent
+
+# Copy template .env (never commit real .env files; .dockerignore excludes them from image layers)
+cp .env.example .env
+
+# Build and start the containerized service
+docker compose up --build -d
+
+# Verify container health
+curl -fsS http://localhost:8000/health/live   # Subprojects 01–12
+# curl -fsS http://localhost:8000/health      # Subprojects 13–15
+
+# Tear down cleanly
+docker compose down -v
+```
+
+> **Environment Injection Note:** `.dockerignore` files across the root and all 15 subprojects strictly exclude `.env`, `.env.*`, `.venv`, `__pycache__`, `node_modules`, and local `*.db` files from Docker build contexts. Pass runtime overrides via `docker compose` `env_file:` or `environment:` directives rather than baking secrets into container layers.
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart TD
-    subgraph CoreAgents["Core Autonomous Agents"]
+    subgraph CoreAgents["Tier 1: Core Autonomous Agents (01-06)"]
         direction LR
         A1["01: Prompt-to-Code ReAct Agent"]
         A2["02: Hybrid RAG SQLite FTS5"]
@@ -31,7 +101,7 @@ flowchart TD
         A5 ~~~ A6
     end
 
-    subgraph GovernanceSafety["Governance, Observability & Safety"]
+    subgraph GovernanceSafety["Tier 2: Governance, Observability & Safety (07-12)"]
         direction LR
         G7["07: Async Slack HITL Gate"]
         G8["08: Trajectory Eval CI Gate"]
@@ -46,7 +116,7 @@ flowchart TD
         G11 ~~~ G12
     end
 
-    subgraph ResilienceOps["Resilience & Production Operations"]
+    subgraph ResilienceOps["Tier 3: Resilience & Production Operations (13-15)"]
         direction LR
         R13["13: API-to-Browser Fallback"]
         R14["14: Shadow Trajectory Comparator"]
@@ -58,6 +128,15 @@ flowchart TD
     CoreAgents --> GovernanceSafety
     GovernanceSafety --> ResilienceOps
 ```
+
+---
+
+## Engineering Differentiation
+
+- **Deterministic Offline Verification:** All 15 subprojects execute full 5-tier Pytest pyramids (schemas, graph state machines, SQLite WAL/FTS5 persistence, FastAPI contracts, and boundary resilience) with zero external API keys or flaky network dependencies.
+- **Typed State Machines & Contracts:** Strict Pydantic v2 `BaseModel` and `BaseSettings` schemas coupled with explicit LangGraph `StateGraph` transitions and cycle/budget guardrails prevent runaway loops and silent schema drift.
+- **Production SQLite Storage Hygiene:** Native `PRAGMA journal_mode=WAL`, `PRAGMA synchronous=NORMAL`, `PRAGMA foreign_keys=ON`, and `PRAGMA busy_timeout=5000` with synchronized FTS5 full-text indices.
+- **Defense-in-Depth Container & Secret Security:** Multi-stage non-root `Dockerfile`s with `HEALTHCHECK` probes, `.dockerignore` isolation across all 16 build contexts, full-history `gitleaks` CI scanning, and `.pre-commit-config.yaml` secret-leak hooks.
 
 ---
 
@@ -79,59 +158,41 @@ flowchart TD
 | **12** | [`12-cost-kill-switch-middleware`](./12-cost-kill-switch-middleware) | **Cost Kill-Switch Middleware**<br>Real-time token & cost tracking middleware with automatic kill switches at budget ceilings and fallback model routing. | Token Counting, Budget Enforcers, Circuit Breakers |
 | **13** | [`13-api-to-browser-fallback-agent`](./13-api-to-browser-fallback-agent) | **API to Browser Fallback Agent**<br>Resilient agent routing layer falling back to headless browser automation when primary APIs experience outages. | Headless Automation, Fallback Routing, Playwright |
 | **14** | [`14-shadow-trajectory-comparator`](./14-shadow-trajectory-comparator) | **Shadow Trajectory Comparator**<br>Traffic mirroring engine executing candidate agents in shadow mode to diff latency, pathing, and cost against production. | Traffic Shadowing, Metric Diffing, SQLite WAL |
-| **15** | [`15-public-architecture-teardown`](./15-public-architecture-teardown) | **Public Architecture Teardown**<br>Interactive architectural teardown dashboard comparing topologies, cost benchmarks, and state machines. | Next.js/React, FastAPI, Architectural Visualizer |
+| **15** | [`15-public-architecture-teardown`](./15-public-architecture-teardown) | **Public Architecture Teardown**<br>Interactive architectural teardown dashboard comparing topologies, cost benchmarks, and state machines. | Next.js/React, TypeScript, FastAPI, Visualizer |
 
 ---
 
-## Tech Stack Standards
+## Environment Variables & Configuration
 
-All repositories across this suite enforce standard production standards:
-- **Language & Runtime:** Python 3.11+
-- **API Framework:** FastAPI with asynchronous endpoints & OpenAPI documentation
-- **State Machine & Orchestration:** LangGraph `StateGraph` with explicit state schemas
-- **Data Validation & Contracts:** Pydantic v2 models
-- **Database & Storage:** SQLite with Write-Ahead Logging (`PRAGMA journal_mode=WAL`) and FTS5 full-text indexing where applicable
-- **Testing:** Pytest test suites covering happy paths, edge cases, and failure modes
-- **Containerization:** Dockerfile and `docker-compose.yml` for isolated containerized runs
+All **15/15 subprojects** include a tracked `.env.example` template validated by Pydantic `BaseSettings` (`pydantic-settings`). Root `.gitignore` ignores `**/.env` and `**/.env.*` while preserving `!**/.env.example`.
 
----
-
-## Quick Start
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/Cappuccino-san/Production-Agent-Patterns.git
-cd Production-Agent-Patterns
-```
-
-### 2. Running Any Subproject
-Navigate to any individual tool directory and review its dedicated `README.md`:
+To bootstrap any subproject locally:
 
 ```bash
-cd 01-prompt-to-code-react-agent
-
-# Set up virtual environment
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run tests
-pytest
+cd <subproject-dir>
+cp .env.example .env
 ```
 
+| Variable | Scope | Default / Example | Description |
+| :--- | :--- | :--- | :--- |
+| `DATABASE_PATH` | All 15 subprojects (`01`–`15`) | `data/<service>.db` | Path to local SQLite WAL/FTS5 database file |
+| `ENVIRONMENT` | All 15 subprojects (`01`–`15`) | `development` / `production` | Runtime environment mode |
+| `LOG_LEVEL` | All 15 subprojects (`01`–`15`) | `INFO` | Structured logging verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
+| `HOST` / `PORT` | FastAPI services (`01`–`15`) | `0.0.0.0` / `8000` | Uvicorn HTTP bind host and port |
+| `MAX_ITERATIONS` | `01`, `02`, `03`, `04` | `2`–`15` | Maximum LangGraph reasoning/critic loop iterations |
+| `DEFAULT_TOP_K` / `RELEVANCE_THRESHOLD` | `02-rag-hybrid-sqlite-fts5-agent` | `5` / `0.0` | Hybrid RRF retrieval top-K and score threshold |
+| `SLACK_WEBHOOK_SECRET` | `07-async-hitl-slack-gate` | `test-signing-secret` | Signing secret for Slack Block Kit webhook verification (placeholder only in `.env.example`) |
+| `FRONTEND_PORT` | `15-public-architecture-teardown` | `3000` | Port exposed by the Next.js architecture teardown cockpit |
+
 ---
 
-## Community & Contributors
+## Governance, Licensing & Standards
 
-Contributions, ideas, and feedback are always welcome! Feel free to explore discussions, open issues, or submit a pull request.
+Production Agent Patterns (PAP-15) adheres to standardized open-source governance and security practices:
 
----
-
-## License
-
-This project is licensed under the MIT License.
-
-
-<!-- Documentation verified -->
+- [LICENSE](LICENSE): MIT License — Copyright (c) 2026 Cappuccino-san.
+- [SECURITY.md](SECURITY.md): Vulnerability disclosure policy and GitHub Security Advisories reporting guidelines.
+- [CONTRIBUTING.md](CONTRIBUTING.md): Architectural standards, 5-tier Pytest expectations, and pull request workflow.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): Contributor Covenant v2.1 community standards.
+- Issue & PR Templates: [Bug Report](.github/ISSUE_TEMPLATE/bug_report.md), [Feature Request](.github/ISSUE_TEMPLATE/feature_request.md), and [Pull Request Template](.github/pull_request_template.md).
+- Automation: [GitHub Actions CI/CD](.github/workflows/ci.yml), [Dependabot](.github/dependabot.yml), and [Pre-commit Hooks](.pre-commit-config.yaml).
