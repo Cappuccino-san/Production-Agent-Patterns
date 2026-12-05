@@ -1,0 +1,123 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository (Full History)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks (v8.21.2)
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz" \
+            -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C "$HOME/.local/bin" gitleaks
+          chmod +x "$HOME/.local/bin/gitleaks"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/gitleaks" version
+
+      - name: Run Gitleaks Full-History Secret Scan
+        run: gitleaks detect --source . --log-opts="--all" --redact --verbose
+
+  python-suite:
+    name: Python Lint & Pytest (15 Subprojects)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "**/requirements.txt"
+
+      - name: Install Shared Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r 15-public-architecture-teardown/requirements.txt ruff>=0.6.0
+
+      - name: Verify .env.example Parity Across All 15 Subprojects
+        run: |
+          for dir in [0-1][0-9]-*/; do
+            if [ ! -f "${dir}.env.example" ]; then
+              echo "Missing ${dir}.env.example"
+              exit 1
+            fi
+          done
+          echo "All 15 subprojects contain .env.example"
+
+      - name: Run Ruff Syntax & Undefined-Name Checks
+        run: |
+          for dir in [0-1][0-9]-*/; do
+            echo "=== Ruff check: ${dir} ==="
+            ruff check "${dir}app" "${dir}tests" --select E9,F63,F7,F82
+          done
+
+      - name: Run Pytest Suites Across All 15 Subprojects
+        run: |
+          for dir in [0-1][0-9]-*/; do
+            echo "=== Pytest: ${dir} ==="
+            (cd "${dir}" && pytest -q)
+          done
+
+  frontend-nextjs:
+    name: Next.js & TypeScript Frontend (Subproject 15)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Dependencies
+        working-directory: 15-public-architecture-teardown/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript Typecheck
+        working-directory: 15-public-architecture-teardown/frontend
+        run: npx tsc --noEmit
+
+      - name: Build Production Bundle
+        working-directory: 15-public-architecture-teardown/frontend
+        run: npm run build
+
+  docker-smoke:
+    name: Docker Compose Config & Build Smoke Test
+    runs-on: ubuntu-latest
+    needs: [python-suite, frontend-nextjs]
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml Across All 15 Subprojects
+        run: |
+          for dir in [0-1][0-9]-*/; do
+            echo "=== docker compose config: ${dir} ==="
+            (cd "${dir}" && docker compose config -q)
+          done
+
+      - name: Smoke-Build Representative Subproject Containers
+        run: |
+          docker build -t pap15-01:ci ./01-prompt-to-code-react-agent
+          docker build -t pap15-02:ci ./02-rag-hybrid-sqlite-fts5-agent
+          docker build -t pap15-15-api:ci ./15-public-architecture-teardown
+          docker build -t pap15-15-ui:ci ./15-public-architecture-teardown/frontend
