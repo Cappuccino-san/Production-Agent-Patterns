@@ -1,0 +1,64 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "ci"
+
+  - package-ecosystem: "npm"
+    directory: "/15-public-architecture-teardown/frontend"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "frontend"
+
+  - package-ecosystem: "pip"
+    directories:
+      - "/01-prompt-to-code-react-agent"
+      - "/02-rag-hybrid-sqlite-fts5-agent"
+      - "/03-plan-and-execute-workflow-agent"
+      - "/04-self-reflective-critic-agent"
+      - "/05-human-in-the-loop-approval-agent"
+      - "/06-typed-multi-agent-swarm"
+      - "/07-async-hitl-slack-gate"
+      - "/08-trajectory-eval-ci-gate"
+      - "/09-opentelemetry-agent-tracer"
+      - "/10-inter-agent-sanitization-proxy"
+      - "/11-sandboxed-code-executor"
+      - "/12-cost-kill-switch-middleware"
+      - "/13-api-to-browser-fallback-agent"
+      - "/14-shadow-trajectory-comparator"
+      - "/15-public-architecture-teardown"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "python"
+
+  - package-ecosystem: "docker"
+    directories:
+      - "/01-prompt-to-code-react-agent"
+      - "/02-rag-hybrid-sqlite-fts5-agent"
+      - "/03-plan-and-execute-workflow-agent"
+      - "/04-self-reflective-critic-agent"
+      - "/05-human-in-the-loop-approval-agent"
+      - "/06-typed-multi-agent-swarm"
+      - "/07-async-hitl-slack-gate"
+      - "/08-trajectory-eval-ci-gate"
+      - "/09-opentelemetry-agent-tracer"
+      - "/10-inter-agent-sanitization-proxy"
+      - "/11-sandboxed-code-executor"
+      - "/12-cost-kill-switch-middleware"
+      - "/13-api-to-browser-fallback-agent"
+      - "/14-shadow-trajectory-comparator"
+      - "/15-public-architecture-teardown"
+      - "/15-public-architecture-teardown/frontend"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "docker"
