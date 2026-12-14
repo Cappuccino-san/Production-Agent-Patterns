@@ -1,0 +1,38 @@
+name: Feature Request
+description: Suggest an enhancement, new guardrail, or improvement to an existing pattern.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to improve Production-Agent-Patterns? Share the details below.
+  - type: input
+    id: subproject
+    attributes:
+      label: Target Subproject or Scope
+      description: Which pattern (`01`–`15`) or repository-wide area does this apply to?
+      placeholder: "e.g., 08-trajectory-eval-ci-gate or CI/CD"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem or gap does this feature address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the solution or architecture you'd like to see.
+    validations:
+      required: true
+  - type: checkboxes
+    id: offline-determinism
+    attributes:
+      label: Offline Determinism
+      options:
+        - label: This feature can be tested 100% offline without live LLM API keys.
+          required: false
