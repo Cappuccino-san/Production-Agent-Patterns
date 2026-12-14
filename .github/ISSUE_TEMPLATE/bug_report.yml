@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in one of the 15 agent patterns.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the sections below.
+  - type: input
+    id: subproject
+    attributes:
+      label: Affected Subproject
+      description: Which pattern directory (`01`–`15`) or root file is affected?
+      placeholder: "e.g., 01-prompt-to-code-react-agent"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Exact commands or steps to reproduce the behavior.
+      placeholder: |
+        1. cd 01-prompt-to-code-react-agent
+        2. pytest -v
+        3. See error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, Node version, Docker version (if applicable).
+      placeholder: "Windows 11 / Ubuntu 22.04, Python 3.11.x"
+    validations:
+      required: false

@@ -1,6 +1,7 @@
 # Production Agent Patterns (PAP-15): Enterprise Agentic AI Engineering Reference Architectures
 
-[![CI/CD Pipeline](https://github.com/Cappuccino-san/Production-Agent-Patterns/actions/workflows/ci.yml/badge.svg)](https://github.com/Cappuccino-san/Production-Agent-Patterns/actions/workflows/ci.yml)
+[![CI](https://github.com/Cappuccino-san/Production-Agent-Patterns/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Cappuccino-san/Production-Agent-Patterns/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Cappuccino-san/Production-Agent-Patterns)](https://github.com/Cappuccino-san/Production-Agent-Patterns/releases)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-orange?logo=langchain&logoColor=white)](https://github.com/langchain-ai/langgraph)
@@ -194,5 +195,43 @@ Production Agent Patterns (PAP-15) adheres to standardized open-source governanc
 - [SECURITY.md](SECURITY.md): Vulnerability disclosure policy and GitHub Security Advisories reporting guidelines.
 - [CONTRIBUTING.md](CONTRIBUTING.md): Architectural standards, 5-tier Pytest expectations, and pull request workflow.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): Contributor Covenant v2.1 community standards.
-- Issue & PR Templates: [Bug Report](.github/ISSUE_TEMPLATE/bug_report.md), [Feature Request](.github/ISSUE_TEMPLATE/feature_request.md), and [Pull Request Template](.github/pull_request_template.md).
+- Issue & PR Templates: [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml), [Feature Request](.github/ISSUE_TEMPLATE/feature_request.yml), and [Pull Request Template](.github/pull_request_template.md).
 - Automation: [GitHub Actions CI/CD](.github/workflows/ci.yml), [Dependabot](.github/dependabot.yml), and [Pre-commit Hooks](.pre-commit-config.yaml).
+
+---
+
+## Verification / Testing
+
+Every subproject (`01`–`15`) and the Next.js frontend are validated deterministically in CI and locally:
+
+```bash
+# 1. Python syntax & undefined-name lint across all 15 subprojects
+for dir in [0-1][0-9]-*/; do
+  ruff check "${dir}app" "${dir}tests" --select E9,F63,F7,F82
+done
+
+# 2. Offline deterministic Pytest suites (zero live LLM API keys required)
+for dir in [0-1][0-9]-*/; do
+  (cd "${dir}" && pytest -q)
+done
+
+# 3. Next.js & TypeScript frontend (Subproject 15)
+cd 15-public-architecture-teardown/frontend
+npx tsc --noEmit && npm run build
+```
+
+---
+
+## Latest Release Highlights (`v0.1.0`)
+
+- **15 Reference Architectures**: Complete FastAPI + LangGraph + Pydantic v2 + SQLite (WAL/FTS5) microservices across Core Agents (`01`–`06`), Governance & Safety (`07`–`12`), and Resilience & Operations (`13`–`15`).
+- **Automated CI/CD & Secret Scanning**: Full-history Gitleaks secret scanning, Ruff linting, 15-subproject Pytest matrix, Next.js TypeScript/build checks, and Docker Compose validation.
+- **Standardized Governance**: YAML issue forms, PR checklist template, `SECURITY.md`, `CONTRIBUTING.md`, and weekly grouped Dependabot updates.
+
+---
+
+## Roadmap
+
+- **v0.2.0**: Add end-to-end Docker Compose integration smoke tests across multi-service patterns (`06`, `09`, `10`, `14`).
+- **v0.3.0**: Publish OpenTelemetry collector dashboards and pre-built Grafana JSON templates for Pattern `09`.
+- **v0.4.0**: Expand `15-public-architecture-teardown` with live trajectory replay comparisons from Pattern `14`.
