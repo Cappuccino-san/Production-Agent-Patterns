@@ -16,6 +16,7 @@ class ActionType(str, Enum):
 class GateStatus(str, Enum):
     DRAFTED = "DRAFTED"
     PENDING_APPROVAL = "PENDING_APPROVAL"
+    PROCESSING = "PROCESSING"
     APPROVED = "APPROVED"
     REJECTED = "REJECTED"
     EXPIRED = "EXPIRED"
